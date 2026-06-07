@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>B2 Pflege TELC Trainer</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #eef6f7;
+  text-align: center;
+}
+
+.container {
+  margin: 30px;
+}
+
+button {
+  display: block;
+  margin: 10px auto;
+  padding: 12px;
+  width: 340px;
+  font-size: 15px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.correct { background-color: #a5d6a7; }
+.wrong { background-color: #ef9a9a; }
+
+#nextBtn {
+  display: none;
+  background: #2196f3;
+  color: white;
+}
+
+#translation, #explanation {
+  margin-top: 15px;
+  font-size: 16px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Welcome Amberg Students 👋</h1>
+  <h2>TELC B2 Pflege Trainer 🏥</h2>
+
+  <h3 id="scenario"></h3>
+  <p id="question"></p>
+
+  <div id="answers"></div>
+
+  <p id="translation"></p>
+  <p id="explanation"></p>
+
+  <button id="nextBtn" onclick="nextQuestion()">Next ➡️</button>
+
+  <p id="score">Punkte: 0</p>
+</div>
+
+<script>
+
+const quiz = [
+  {
+    scenario: "Sie arbeiten im Krankenhaus. Ein Patient klagt über starke Schmerzen.",
+    question: "Wie reagieren Sie professionell?",
+    answers: [
+      "Ich ignoriere den Patienten",
+      "Ich dokumentiere die Schmerzen und informiere den Arzt",
+      "Ich gehe nach Hause",
+      "Ich warte einfach"
+    ],
+    translations: [
+      "I ignore the patient",
+      "I document the pain and inform the doctor",
+      "I go home",
+      "I just wait"
+    ],
+    explanation: "Im TELC-Kontext ist professionelle Kommunikation und Dokumentation sehr wichtig.",
+    correct: 1
+  },
+  {
+    scenario: "Ein Patient möchte aufstehen, ist aber schwach.",
+    question: "Was tun Sie?",
+    answers: [
+      "Alleine gehen lassen",
+      "Patient unterstützen und sichern",
+      "Ignorieren",
+      "Schlafen lassen"
+    ],
+    translations: [
+      "Let him walk alone",
+      "Support and secure the patient",
+      "Ignore",
+      "Let him sleep"
+    ],
+    explanation: "Patientensicherheit hat Priorität (Sturzprophylaxe).",
+    correct: 1
+  },
+  {
+    scenario: "Sie sprechen mit einem Angehörigen.",
+    question: "Was ist wichtig?",
+    answers: [
+      "Unhöflich sein",
+      "Fachlich und respektvoll sprechen",
+      "Keine Informationen geben",
+      "Schnell weggehen"
+    ],
+    translations: [
+      "Be rude",
+      "Speak professionally and respectfully",
+      "Give no information",
+      "Leave quickly"
+    ],
+    explanation: "Kommunikation ist ein zentraler Teil der TELC Prüfung.",
+    correct: 1
+  },
+  {
+    scenario: "Ein Patient hat Fieber.",
+    question: "Was ist Ihre erste Maßnahme?",
+    answers: [
+      "Nicht reagieren",
+      "Vitalzeichen kontrollieren",
+      "Fernsehen",
+      "Nach Hause gehen"
+    ],
+    translations: [
+      "Do nothing",
+      "Check vital signs",
+      "Watch TV",
+      "Go home"
+    ],
+    explanation: "Vitalzeichenkontrolle ist eine grundlegende pflegerische Maßnahme.",
+    correct: 1
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion() {
+  answered = false;
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("translation").innerText = "";
+  document.getElementById("explanation").innerText = "";
+
+  const q = quiz[currentQuestion];
+
+  document.getElementById("scenario").innerText = "Situation: " + q.scenario;
+  document.getElementById("question").innerText = q.question;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.answers.forEach((answer, index) => {
+    const btn = document.createElement("button");
+    btn.innerText = answer;
+
+    btn.onclick = () => {
+      if (answered) return;
+      answered = true;
+
+      let translationText = "Translation: " + q.translations[index];
+
+      if (index === q.correct) {
+        btn.classList.add("correct");
+        score++;
+      } else {
+        btn.classList.add("wrong");
+      }
+
+      document.getElementById("translation").innerText = translationText;
+      document.getElementById("explanation").innerText = "Erklärung: " + q.explanation;
+      document.getElementById("score").innerText = "Punkte: " + score;
+
+      document.getElementById("nextBtn").style.display = "block";
+    };
+
+    answersDiv.appendChild(btn);
+  });
+}
+
+function nextQuestion() {
+  currentQuestion++;
+
+  if (currentQuestion < quiz.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  let level = "";
+
+  if (score === quiz.length) {
+    level = "TELC Ready ✅";
+  } else if (score >= quiz.length / 2) {
+    level = "Fast geschafft 👍";
+  } else {
+    level = "Weiter üben 💪";
+  }
+
+  document.querySelector(".container").innerHTML =
+    "<h1>Ergebnis 🎉</h1>" +
+    "<p>" + level + "</p>" +
+    "<p>Du hast " + score + " von " + quiz.length + " Punkten erreicht.</p>" +
+    "<h2>🐕 German Shepherd sagt: Weiter so!</h2>";
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
